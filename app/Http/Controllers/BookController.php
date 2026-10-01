@@ -6,6 +6,7 @@ use App\Models\Book;
 use App\Models\BookCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Yajra\DataTables\Facades\DataTables;
 
 
 class BookController extends Controller
@@ -13,8 +14,59 @@ class BookController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        if ($request->ajax()) {
+            $model = Book::query();
+
+            return DataTables::eloquent($model)
+                ->addIndexColumn()
+                //asset mengambil file yang ada di folder public
+                ->addColumn(
+                    'covering',
+                    function ($row) {
+                        return '<img src="' . asset($row->cover) . '" width="50" height="50" class="d-block mx-auto" alt="cover">';
+                    }
+                )
+
+                ->editColumn('price', function ($row) {
+                    return 'Rp. ' . number_format($row->price, 0, ',', '.');
+                })
+
+                ->editColumn('book_category_id', function ($row) {
+                    return $row->bookCategory->name;
+                })
+
+                
+                ->editColumn('action', function($row){
+                    $btnDetail = '<button type="button" class="btn btn-info w-100 mb-2"
+                    data-cover="' . asset($row->cover) . '"
+                    data-title="' . e($row->title) . '"
+                    data-writer="' . e($row->writer) . '"
+                    data-publisher="' . e($row->publisher) . '"
+                    data-price="' . e('Rp. ' . number_format($row->price, 0, ',', '.')) . '"
+                    data-description="' . e($row->description) . '"   
+                    data-language="' . e($row->language) . '"
+                    data-category="' . e($row->bookCategory->name) . '"
+                    data-release_date="' . e(date('d-m-Y', strtotime($row->release_date))) . '"
+                    data-page_of_book="' . e($row->page_of_book) . '">Detail</button>';
+
+                    $btnEdit = '<a href="' . route('admin.books.edit', $row->id) . '"
+                    class="btn btn-primary w-100 mb-2">edit buku </a>';
+                    
+                    $btnDelete = 
+                    '<form action="' . route('admin.books.destroy', $row->id) . '" method="POST" class="d-block w-100 m-0" onsubmit="return confirm(\'Apakah kamu yakin ingin menghapus buku ini?\')">
+                        ' . csrf_field() . '
+                        ' . method_field('DELETE') . '
+                        <button type="submit" class="btn btn-danger w-100">hapus buku</button>
+                    </form>';
+                    
+                    return '<div class="d-flex flex-column">' . $btnDetail . $btnEdit . $btnDelete . '</div>';
+                })
+            
+                ->rawColumns(['covering', 'action'])
+                ->toJson();
+        }
         return view('admin.books.index');
     }
 
@@ -26,7 +78,6 @@ class BookController extends Controller
         //
         $BookCategories = BookCategory::all();
         return view('admin.books.create', compact('BookCategories'));
-
     }
 
     /**
@@ -84,7 +135,7 @@ class BookController extends Controller
         ]);
 
         // kalau input file cover ada file nya aka proses simpen file ke storage
-        if ($request->file('cover')){
+        if ($request->file('cover')) {
             $cover = $request->file('cover');
             // bikin nama file dari waktu gambar di upload disambungkan "." ekstensi file : 1234.jp (contoh hasil nama file)
             $nameFile = time() . '.' . $cover->getClientOriginalExtension();
@@ -93,7 +144,6 @@ class BookController extends Controller
             Storage::disk('public')->putFileAs('book_covers', $cover, $nameFile);
             // ambil alamat gambar untuk disimpan di database, timpa data cover yang sudah divalidasi
             $validatedData['cover'] = Storage::url('book_covers/' . $nameFile);
-
         };
 
         //simpan data ke model book, data yang disimpan data data dari hasil validasi
@@ -130,6 +180,9 @@ class BookController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $book = Book::findOrFail($id);
+        $book->delete();
+
+        return redirect()->route('admin.books.index')->with('success', 'Buku berhasil dihapus');
     }
 }

@@ -23,7 +23,7 @@
                     <label for="category_id" class="form-label">Category</label>
                     <select name="book_category_id" id="category_id" class="form-select">
                         <option disabled hidden selected>Select Category</option>
-{{-- di bagian ini ada book $BookCategories di sesuaikan dengan nama variable yang ada di controller --}}
+{{-- di bagian ini ada book $BookCategories di sesuaikan dengan nama variable yang ada di controller coba lu --}}
                         @foreach ($BookCategories as $category)
                             <option value="{{ $category->id }}" {{ old('book_category_id') == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
                         @endforeach
