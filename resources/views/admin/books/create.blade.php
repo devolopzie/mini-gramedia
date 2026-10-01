@@ -25,7 +25,7 @@
                         <option disabled hidden selected>Select Category</option>
 {{-- di bagian ini ada book $BookCategories di sesuaikan dengan nama variable yang ada di controller --}}
                         @foreach ($BookCategories as $category)
-                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                            <option value="{{ $category->id }}" {{ old('book_category_id') == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
                         @endforeach
                     </select>
                     @error('category_id')
@@ -69,14 +69,30 @@
                         <label for="language" class="form-label">Language</label>
                         <select name="language" id="language" class="form-select">
                             <option disabled hidden selected>Select Language</option>
-                            <option value="english">English</option>
-                            <option value="indonesian">Indonesian</option>
-                            <option value="spanish">Spanish</option>
-                            <option value="arabic">Arabic</option>
+                            <option value="english" {{ old('language') == 'english' ? 'selected' : '' }}>English</option>
+                            <option value="indonesian" {{ old('language') == 'indonesian' ? 'selected' : '' }}>Indonesian</option>
+                            <option value="spanish" {{ old('language') == 'spanish' ? 'selected' : '' }}>Spanish</option>
+                            <option value="arabic" {{ old('language') == 'arabic' ? 'selected' : '' }}>Arabic</option>
                         </select>
                         @error('language')
                             <small class="text-danger">{{ $message }}</small>
                         @enderror
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label for="release_date" class="form-label">Tanggal</label>
+                            <input type="date" name="release_date" id="release_date" class="form-control">
+                            @error('release_date')
+                                <small class="text-danger">{{ $message }}</small>
+                            @enderror
+                        </div>
+                        <div class="col-6">
+                            <label for="page_of_book" class="form-label">Jumlah Halaman</label>
+                            <input type="number" name="page_of_book" id="page_of_book" class="form-control">
+                            @error('page_of_book')
+                                <small class="text-danger">{{ $message }}</small>
+                            @enderror
+                        </div>
+                    </div>
                     </div>
                     <div class="row">
                         <div class="col-12 mb-3">
@@ -112,11 +128,9 @@
             theme: 'snow'
         });
 
-        // Update the hidden input before submitting the form
-        const form = document.querySelector('form');
-        form.addEventListener('submit', function() {
+        // Update the hidden input every time the text changes
+        quill.on('text-change', function() {
             const descriptionInput = document.querySelector('#description_input');
-            // Check if editor is empty, to not send empty paragraph
             if (quill.getText().trim().length === 0) {
                 descriptionInput.value = '';
             } else {

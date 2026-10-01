@@ -6,6 +6,7 @@
             <div class="alert alert-success">
                 {{ session('success') }}
             </div>
+        @endif
         <div class="d-flex justify-content-between">
             <h2>Daftar Buku</h2>
             <a href="{{ route('admin.books.create') }}" class="btn btn-primary">

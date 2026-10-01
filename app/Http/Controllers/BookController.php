@@ -71,6 +71,16 @@ class BookController extends Controller
                 'required',
                 'exists:book_categories,id',
             ],
+            'release_date' =>
+            [
+                'required',
+                'date',
+            ],
+            'page_of_book' =>
+            [
+                'required',
+                'numeric',
+            ],
         ]);
 
         // kalau input file cover ada file nya aka proses simpen file ke storage
@@ -82,7 +92,7 @@ class BookController extends Controller
             // putFiles : ('nama_folder', file_yang_disimpan, 'nama_file')
             Storage::disk('public')->putFileAs('book_covers', $cover, $nameFile);
             // ambil alamat gambar untuk disimpan di database, timpa data cover yang sudah divalidasi
-            $validatedData['cover'] = 'book_covers/' . $nameFile;
+            $validatedData['cover'] = Storage::url('book_covers/' . $nameFile);
 
         };
 
