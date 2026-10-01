@@ -25,8 +25,10 @@
                    <a href="{{ route('admin.paket-langganan.index') }}" class="nav-link {{ request()->routeIs('admin.paket-langganan.index') ? 'active' : '' }}">Paket Langganan</a>
                 </li>
                 <li class="nav-item">
-                    <a href="" class="nav-link">Buku</a>
-                </li>
+            <a href="{{ route('admin.books.index') }}"
+                class="nav-link {{ request()->routeIs('admin.books.index') ? 'active' : '' }}">Buku</a>
+            {{-- tambahin ini ke di code navbar --}}
+        </li>
             @else
                 {{-- Dropdown Kategori --}}
                 <div class="dropdown me-2">

@@ -1,44 +1,63 @@
 @extends('layout.app')
 
 @section('content')
-<div class="container mt-4">
-    <h2>Data Paket Langganan</h2>
-    <a href="{{ route('admin.paket-langganan.create') }}" class="btn btn-primary mb-3">Tambah Paket Langganan</a>
+    <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Daftar Paket Langganan</h2>
+            <a href="{{ route('admin.paket-langganan.create') }}" class="btn btn-primary">
+                <i class="fa-solid fa-plus me-1"></i> Tambah Paket Langganan
+            </a>
+        </div>
 
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th class="w-1 text-center">No</th>
-                <th>Nama Paket</th>
-                <th>Jenis / Langganan</th>
-                <th class="w-1 text-center">Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if ($packages->count() > 0)
-                @foreach ($packages as $package)
-                    <tr>
-                        <td class="text-center text-secondary">{{ $loop->iteration }}</td>
-                        <td>{{ $package->name }}</td>
-                        <td>{{ $package->description }}</td>
-                        <td class="text-center">
-                            <div class="d-flex justify-content-center gap-2">
-                                <a href="{{ route('admin.paket-langganan.edit', $package->id) }}" class="btn btn-sm btn-warning">Edit</a>
-                                <form action="{{ route('admin.paket-langganan.destroy', $package->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Apakah kamu yakin ingin menghapus paket ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                @endforeach
-            @else
-                <tr>
-                    <td colspan="4" class="text-center py-4">Belum ada data paket langganan.</td>
-                </tr>
-            @endif
-        </tbody>
-    </table>
-</div>
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible" role="alert">
+                <div class="d-flex">
+                    <div>{{ session('success') }}</div>
+                </div>
+                <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+        @endif
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-vcenter card-table table-hover" id="subscription-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 50px;">No</th>
+                                <th>Nama Paket</th>
+                                <th>Deskripsi / Durasi</th>
+                                <th>Warna Tema</th>
+                                <th>Harga</th>
+                                <th class="text-center" style="width: 160px;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            $('#subscription-table').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: "{{ route('admin.paket-langganan.index') }}",
+                columns: [
+                    { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+                    { data: 'name', name: 'name' },
+                    { data: 'description', name: 'description' },
+                    { data: 'color', name: 'color' },
+                    { data: 'price', name: 'price' },
+                    { data: 'action', name: 'action', orderable: false, searchable: false }
+                ]
+            });
+        });
+    </script>
+@endpush

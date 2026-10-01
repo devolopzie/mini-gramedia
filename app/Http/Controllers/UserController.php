@@ -54,33 +54,22 @@ class UserController extends Controller
             'password.min'      => 'Password minimal 8 karakter',
             'password.max'      => 'Password maksimal 10 karakter'
         ]);
-    // dd($reqs->all());
-        // Cek apakah email terdaftar terlebih dahulu
-        $user = User::where('email', $validateData['email'])->first();
 
-        if (!$user) {
-            // Email tidak ditemukan
-            return redirect()->route('login')
-                ->withErrors(['email' => 'Email tidak ditemukan. Pastikan email yang Anda masukkan sudah benar.'])
-                ->withInput();
+        // Cek autentikasi dengan Auth::attempt
+        if (Auth::attempt($validateData)) {
+            // Login Berhasil
+            $reqs->session()->regenerate();
+            if (Auth::user()->role == 'admin') {
+                return redirect()->route('admin.dashboard')->with('success', 'Login Berhasil sebagai Admin');
+            } else {
+                return redirect()->route('home')->with('success', 'Login Berhasil');
+            }
         }
 
-        // Email ditemukan, cek password
-        if (!Hash::check($validateData['password'], $user->password)) {
-            // Password salah
-            return redirect()->route('login')
-                ->withErrors(['password' => 'Password yang Anda masukkan salah. Silakan coba lagi.'])
-                ->withInput();
-        }
-
-        // Email & password benar, lakukan login
-        Auth::login($user);
-        $reqs->session()->regenerate();
-        if (Auth::user()->role == 'admin') {
-            return redirect()->route('admin.dashboard')->with('success', 'Login Berhasil sebagai Admin');
-        } else {
-            return redirect()->route('home')->with('success', 'Login Berhasil');
-        }
+        // Jika email atau password salah
+        return redirect()->route('login')
+            ->withErrors(['email' => 'Email atau Password yang Anda masukkan salah.'])
+            ->withInput();
     }
 
     public function logout(Request $reqs){

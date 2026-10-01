@@ -40,10 +40,11 @@ Route::middleware(['isLoggedIn'])->group(function () {
             return view('admin.dashboard');
         })->name('dashboard');
 
-        //resource 
+        //resource
         Route::resource('kategori-buku', BookCategoryController::class);
         Route::resource('paket-langganan', SubscriptionPackageController::class);
+        Route::resource('books', \App\Http\Controllers\BookController::class); //nambahin code ini juga
+        //untuk crud otomatis
     });
 });
 
-    

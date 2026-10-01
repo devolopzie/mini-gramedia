@@ -16,7 +16,7 @@
                         Paket Langganan</a>
                 </li>
                   <li class="nav-item">
-                    <a href="" class="nav-link">Buku</a>
+                    <a href=""{{{{ route('routeName', ['id'=>1]) }}}} class="nav-link">Buku</a>
                 </li>
                 <li class="nav-item">
                     <a href="{{ route('admin.pelanggan.create') }}" class="nav-link {{ request()->routeIs('admin.pelanggan.create') ? 'active' : '' }}">Pelanggan</a>

@@ -4,17 +4,54 @@ namespace App\Http\Controllers;
 
 use App\Models\SubscriptionPackage;
 use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
 
 class SubscriptionPackageController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $packages = SubscriptionPackage::latest()->get();
-        $subscriptionPackages = $packages;
-        return view('subscription-packages.index', compact('packages', 'subscriptionPackages'));
+        if ($request->ajax()) {
+            $model = SubscriptionPackage::query();
+            
+            return DataTables::eloquent($model)
+            ->addIndexColumn()
+            ->editColumn('price', function($data) {
+                return 'Rp ' . number_format($data->price, 0, ',', '.');
+            })
+            ->editColumn('color', function($data) {
+                return '<div class="d-flex align-items-center gap-2">
+                            <span style="display:inline-block; width: 22px; height: 22px; background-color: ' . $data->color . '; border-radius: 4px; border: 1px solid #ccc;"></span>
+                            <code>' . $data->color . '</code>
+                        </div>';
+            })
+            ->addColumn('action', function($data) {
+                $editUrl = route('admin.paket-langganan.edit', $data->id);
+                $deleteUrl = route('admin.paket-langganan.destroy', $data->id);
+                $csrf = csrf_field();
+                $method = method_field('DELETE');
+
+                $btnEdit = '<a href="'. $editUrl . '" class="btn btn-sm btn-outline-warning" title="Edit Paket">
+                                <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+                            </a>';
+
+                $btnDelete = '<form action="'. $deleteUrl .'" method="POST" class="d-inline" onsubmit="return confirm(\'Apakah Anda yakin ingin menghapus paket ini?\')">
+                                ' . $csrf . '
+                                ' . $method . '
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Paket">
+                                    <i class="fa-solid fa-trash me-1"></i> Hapus
+                                </button>
+                              </form>';
+
+                return '<div class="d-flex justify-content-center gap-2">' . $btnEdit . $btnDelete . '</div>';
+            })
+            ->rawColumns(['color', 'action'])
+            ->make(true);
+        }
+
+        return view('subscription-packages.index');
     }
 
     /**
@@ -30,20 +67,17 @@ class SubscriptionPackageController extends Controller
      */
     public function store(Request $request)
     {
-        $validateData = $request->validate([
+        $validated = $request->validate([
             'name'        => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-        ], [
-            'name.required'        => 'Nama paket langganan wajib diisi.',
-            'description.required' => 'Jenis / Langganan wajib diisi.',
+            'description' => ['required', 'string', 'max:255'],
+            'color'       => ['required', 'string', 'max:50'],
+            'price'       => ['required', 'numeric', 'min:0'],
         ]);
 
-        $validateData['price'] = 0;
-        $validateData['color'] = '#000000';
+        SubscriptionPackage::create($validated);
 
-        SubscriptionPackage::create($validateData);
-
-        return redirect()->route('admin.paket-langganan.index')->with('success', 'Paket langganan berhasil ditambahkan.');
+        return redirect()->route('admin.paket-langganan.index')
+            ->with('success', 'Paket langganan berhasil ditambahkan.');
     }
 
     /**
@@ -59,9 +93,8 @@ class SubscriptionPackageController extends Controller
      */
     public function edit(string $id)
     {
-        $package = SubscriptionPackage::findOrFail($id);
-        $subscriptionPackage = $package;
-        return view('subscription-packages.edit', compact('package', 'subscriptionPackage'));
+        $subscriptionPackage = SubscriptionPackage::findOrFail($id);
+        return view('subscription-packages.edit', compact('subscriptionPackage'));
     }
 
     /**
@@ -69,19 +102,19 @@ class SubscriptionPackageController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $package = SubscriptionPackage::findOrFail($id);
+        $subscriptionPackage = SubscriptionPackage::findOrFail($id);
 
-        $validateData = $request->validate([
+        $validated = $request->validate([
             'name'        => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-        ], [
-            'name.required'        => 'Nama paket langganan wajib diisi.',
-            'description.required' => 'Jenis / Langganan wajib diisi.',
+            'description' => ['required', 'string', 'max:255'],
+            'color'       => ['required', 'string', 'max:50'],
+            'price'       => ['required', 'numeric', 'min:0'],
         ]);
 
-        $package->update($validateData);
+        $subscriptionPackage->update($validated);
 
-        return redirect()->route('admin.paket-langganan.index')->with('success', 'Paket langganan berhasil diperbarui.');
+        return redirect()->route('admin.paket-langganan.index')
+            ->with('success', 'Paket langganan berhasil diperbarui.');
     }
 
     /**
@@ -89,9 +122,10 @@ class SubscriptionPackageController extends Controller
      */
     public function destroy(string $id)
     {
-        $package = SubscriptionPackage::findOrFail($id);
-        $package->delete();
+        $subscriptionPackage = SubscriptionPackage::findOrFail($id);
+        $subscriptionPackage->delete();
 
-        return redirect()->route('admin.paket-langganan.index')->with('success', 'Paket langganan berhasil dihapus.');
+        return redirect()->route('admin.paket-langganan.index')
+            ->with('success', 'Paket langganan berhasil dihapus.');
     }
 }
