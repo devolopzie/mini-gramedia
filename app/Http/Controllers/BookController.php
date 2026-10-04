@@ -23,7 +23,7 @@ class BookController extends Controller
                 ->addIndexColumn()
                 //asset mengambil file yang ada di folder public
                 ->addColumn(
-                    'covering',
+                    'coverImg',
                     function ($row) {
                         return '<img src="' . asset($row->cover) . '" width="50" height="50" class="d-block mx-auto" alt="cover">';
                     }
@@ -39,7 +39,7 @@ class BookController extends Controller
 
                 
                 ->editColumn('action', function($row){
-                    $btnDetail = '<button type="button" class="btn btn-info w-100 mb-2"
+                    $btnDetail = '<button type="button" class="btn btn-info w-100 mb-2" id="btn-detail"
                     data-cover="' . asset($row->cover) . '"
                     data-title="' . e($row->title) . '"
                     data-writer="' . e($row->writer) . '"
@@ -64,7 +64,7 @@ class BookController extends Controller
                     return '<div class="d-flex flex-column">' . $btnDetail . $btnEdit . $btnDelete . '</div>';
                 })
             
-                ->rawColumns(['covering', 'action'])
+                ->rawColumns(['coverImg', 'action'])
                 ->toJson();
         }
         return view('admin.books.index');
@@ -164,7 +164,9 @@ class BookController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $book = Book::findOrFail($id);
+        $BookCategories = BookCategory::all();
+        return view('admin.books.edit', compact('book', 'BookCategories'));
     }
 
     /**
@@ -172,7 +174,40 @@ class BookController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $book = Book::findOrFail($id);
+
+        $validatedData = $request->validate([
+            'cover' => [
+                'nullable',
+                'image',
+                'mimes:jpeg,png,jpg,gif,svg',
+                'max:2048'
+            ],
+            'title' => ['required'],
+            'writer' => ['required'],
+            'publisher' => ['required'],
+            'price' => ['required', 'numeric'],
+            'description' => ['nullable'],
+            'language' => ['required'],
+            'book_category_id' => ['required', 'exists:book_categories,id'],
+            'release_date' => ['required', 'date'],
+            'page_of_book' => ['required', 'numeric'],
+        ]);
+
+        if ($request->file('cover')) {
+            if ($book->cover) {
+                $coverPath = str_replace(Storage::url(''), '', $book->cover);
+                Storage::disk('public')->delete($coverPath);
+            }
+
+            $cover = $request->file('cover');
+            $nameFile = time() . '.' . $cover->getClientOriginalExtension();
+            Storage::disk('public')->putFileAs('book_covers', $cover, $nameFile);
+            $validatedData['cover'] = Storage::url('book_covers/' . $nameFile);
+        }
+
+        $book->update($validatedData);
+        return redirect()->route('admin.books.index')->with('success', 'Buku berhasil diupdate');
     }
 
     /**
@@ -181,6 +216,12 @@ class BookController extends Controller
     public function destroy(string $id)
     {
         $book = Book::findOrFail($id);
+        
+        if ($book->cover) {
+            $coverPath = str_replace(Storage::url(''), '', $book->cover);
+            Storage::disk('public')->delete($coverPath);
+        }
+
         $book->delete();
 
         return redirect()->route('admin.books.index')->with('success', 'Buku berhasil dihapus');
