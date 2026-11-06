@@ -4,9 +4,14 @@
     <div class="container mt-5">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h2>Daftar Paket Langganan</h2>
-            <a href="{{ route('admin.paket-langganan.create') }}" class="btn btn-primary">
-                <i class="fa-solid fa-plus me-1"></i> Tambah Paket Langganan
-            </a>
+            <div class="d-flex gap-2">
+                <a href="{{ route('admin.paket-langganan.export') }}" class="btn btn-outline-success">
+                    <i class="fa-solid fa-file-excel me-1"></i> Ekspor Excel
+                </a>
+                <a href="{{ route('admin.paket-langganan.create') }}" class="btn btn-primary">
+                    <i class="fa-solid fa-plus me-1"></i> Tambah Paket Langganan
+                </a>
+            </div>
         </div>
 
         @if (session('success'))

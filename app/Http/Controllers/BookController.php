@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\BookCategory;
+use App\Exports\BooksExport;
+use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Yajra\DataTables\Facades\DataTables;
@@ -68,6 +70,14 @@ class BookController extends Controller
                 ->toJson();
         }
         return view('admin.books.index');
+    }
+
+    /**
+     * Ekspor data buku ke Excel
+     */
+    public function exportExcel()
+    {
+        return Excel::download(new BooksExport, 'data-buku.xlsx');
     }
 
     /**
@@ -154,9 +164,10 @@ class BookController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show($id)
     {
-        //
+        $book = Book::where('id', $id)->with(['subscriptionPackageBooks.subscriptionPackage', 'bookCategory'])->firstOrFail();
+        return view('user.books.show', compact('book'));
     }
 
     /**

@@ -9,7 +9,12 @@
         @endif
         <div class="d-flex justify-content-between">
             <h3>Data Buku</h3>
-            <a href="{{ route('admin.books.create') }}" class="btn btn-success">Tambah Buku</a>
+            <div class="d-flex gap-2">
+                <a href="{{ route('admin.books.export') }}" class="btn btn-outline-success">
+                    <i class="fa-solid fa-file-excel me-1"></i> Ekspor Excel
+                </a>
+                <a href="{{ route('admin.books.create') }}" class="btn btn-success">Tambah Buku</a>
+            </div>
         </div>
         <table class="table table-bordered mt-3" id="data-buku">
             <thead>

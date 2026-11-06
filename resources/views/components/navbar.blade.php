@@ -44,7 +44,7 @@
                                         <div class="col-3">
                                             <div class="card py-2">
                                                 <div class="card-body p-2 text-center">
-                                                    <a href="#" class="text-reset d-block">{{ $navCat->name }}</a>
+                                                    <a href="{{ route('category.books', $navCat->id) }}" class="text-reset d-block">{{ $navCat->name }}</a>
                                                 </div>
                                             </div>
                                         </div>
@@ -88,13 +88,35 @@
                         <i class="fa-solid fa-gauge me-1"></i> Admin Panel
                     </a>
                 @endif
-                <span class="d-none d-md-inline-block text-secondary me-2">
-                    Halo, <strong class="text-dark">{{ Auth::user()->name }}</strong>
-                </span>
-                <form action="{{ route('logout') }}" method="POST" class="m-0">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-danger">Keluar</button>
-                </form>
+
+                {{-- Profile Dropdown --}}
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="avatar avatar-sm rounded-circle bg-primary text-white"
+                            style="font-size:0.85rem;">
+                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                        </span>
+                        <span class="d-none d-md-inline-block text-dark fw-semibold">
+                            {{ Auth::user()->name }}
+                        </span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end shadow-sm mt-1" style="min-width:200px;">
+                        <div class="dropdown-header text-muted small">
+                            {{ Auth::user()->email }}
+                        </div>
+                        <a href="{{ route('profile') }}" class="dropdown-item">
+                            <i class="fa-regular fa-user me-2 text-secondary"></i> Profil Saya
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <form action="{{ route('logout') }}" method="POST" class="m-0">
+                            @csrf
+                            <button type="submit" class="dropdown-item text-danger">
+                                <i class="fa-solid fa-right-from-bracket me-2"></i> Keluar
+                            </button>
+                        </form>
+                    </div>
+                </div>
             @else
                 <a href="{{ route('login') }}" class="btn btn-primary">Masuk</a>
                 <a href="{{ route('register') }}" class="btn btn-light">Daftar</a>

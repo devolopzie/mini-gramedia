@@ -33,9 +33,14 @@
             <h2 class="page-title fw-bold text-dark m-0">Kategori Buku</h2>
             <p class="text-secondary small m-0">Kelola semua kategori dan pengelompokan buku</p>
         </div>
-        <a href="{{ route('admin.kategori-buku.create') }}" class="btn btn-primary">
-            <i class="fa-solid fa-plus me-1"></i> Tambah Kategori Buku
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('admin.kategori-buku.export') }}" class="btn btn-outline-success">
+                <i class="fa-solid fa-file-excel me-1"></i> Ekspor Excel
+            </a>
+            <a href="{{ route('admin.kategori-buku.create') }}" class="btn btn-primary">
+                <i class="fa-solid fa-plus me-1"></i> Tambah Kategori Buku
+            </a>
+        </div>
     </div>
 
     {{-- Tabel Daftar Kategori --}}

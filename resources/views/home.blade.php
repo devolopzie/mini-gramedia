@@ -89,23 +89,27 @@
             <div class="row g-4">
                 @foreach ($subscriptionPackages as $package)
                     <div class="col-md-4">
-                        <div class="card h-100"
-                            style="background: linear-gradient(135deg, #ffffff 0%, {{ $package->color ?? '#000000' }} 100%);">
-                            <div class="card-body row align-items-center">
-                                <div class="col-4"></div>
-                                <div class="col-8 text-center text-dark">
-                                    <h2 class="fw-bold m-0 text-uppercase">{{ $package->name }}</h2>
-                                    <p class="text-secondary fw-bold m-0">PACKAGE</p>
-                                    <div>
-                                        Rp<span
-                                            class="fs-1 fw-bold text-warning">{{ number_format($package->price, 0, ',', '.') }}</span>
+                        <a href="{{ route('subscription-package.show', $package->id) }}" class="text-decoration-none d-block h-100">
+                            <div class="card h-100 shadow-sm"
+                                style="background: linear-gradient(135deg, #ffffff 0%, {{ $package->color ?? '#000000' }} 100%); transition: transform 0.2s;"
+                                onmouseover="this.style.transform='translateY(-4px)'"
+                                onmouseout="this.style.transform='translateY(0)'">
+                                <div class="card-body row align-items-center">
+                                    <div class="col-4"></div>
+                                    <div class="col-8 text-center text-dark">
+                                        <h2 class="fw-bold m-0 text-uppercase">{{ $package->name }}</h2>
+                                        <p class="text-secondary fw-bold m-0">PACKAGE</p>
                                         <div>
-                                            <span class="text-secondary fw-bold">30 DAYS</span>
+                                            Rp<span
+                                                class="fs-1 fw-bold text-warning">{{ number_format($package->price, 0, ',', '.') }}</span>
+                                            <div>
+                                                <span class="text-secondary fw-bold">{{ $package->description ?? '30 DAYS' }}</span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </a>
                     </div>
                 @endforeach
             </div>
@@ -116,144 +120,35 @@
                 <span class="badge bg-blue text-blue-fg p-2"><i class="fa-solid fa-book fs-3"></i></span>
                 <h2 class="m-0 text-dark">Buku Baru Dirilis</h2>
             </div>
-            {{-- DAFTAR BUKU BARiS --}}
+            {{-- DAFTAR BUKU BARU DIRILIS --}}
             <div id="wrapper-slider" class="row">
-                <div class="col-md-3 px-2">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <img class="d-block w-100 mb-3 rounded" alt="Book Cover"
-                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxJCyBFfRVFNO5ZKpnBB-jFyS8nV-xFMMYUXjPKd_JDg&s=10" />
-                            <div class="d-flex gap-2 mb-2">
-                                <span class="badge bg-blue-lt"><i class="fa-solid fa-mobile me-1"></i>PDF</span>
-                                <span class="badge bg-secondary-lt">3+</span>
-                            </div>
-                            <div>
-                                <h5 class="text-secondary mb-1">Tere Liye</h5>
-                                <h3 class="card-title mb-2">Bumi</h3>
-                                <h4 class="text-primary fw-bold fs-3">Rp 49.000</h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 px-2">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <img class="d-block w-100 mb-3 rounded" alt="Book Cover"
-                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqB5patwJUgfpirzbGQSVJ49Wd9u9O5mY6_pnbNTEIvQ&s=10" />
-                            <div class="d-flex gap-2 mb-2">
-                                <span class="badge bg-blue-lt"><i class="fa-solid fa-mobile me-1"></i>PDF</span>
-                                <span class="badge bg-secondary-lt">3+</span>
-                            </div>
-                            <div>
-                                <h5 class="text-secondary mb-1">Tere Liye</h5>
-                                <h3 class="card-title mb-2">Bulan</h3>
-                                <h4 class="text-primary fw-bold fs-3">Rp 49.000</h4>
+                @forelse ($latestBooks as $book)
+                    <div class="col-md-3 px-2">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <a href="{{ route('books.show', $book->id) }}">
+                                    <img class="d-block w-100 mb-3 rounded" alt="Book Cover"
+                                        src="{{ asset($book->cover) }}" />
+                                </a>
+                                <div class="d-flex gap-2 mb-2">
+                                    <span class="badge bg-blue-lt"><i class="fa-solid fa-mobile me-1"></i>PDF</span>
+                                    <span class="badge bg-secondary-lt">3+</span>
+                                </div>
+                                <div>
+                                    <h5 class="text-secondary mb-1">{{ $book->writer }}</h5>
+                                    <h3 class="card-title mb-2">
+                                        <a href="{{ route('books.show', $book->id) }}" class="text-dark text-decoration-none" style="font-size: 1rem">{{ $book->title }}</a>
+                                    </h3>
+                                    <h4 class="text-primary fw-bold fs-3">Rp {{ number_format($book->price, 0, ',', '.') }}</h4>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="col-md-3 px-2">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <img class="d-block w-100 mb-3 rounded" alt="Book Cover"
-                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcReQnmXGCVdDG4RnafSgcSGY1Fp57iT8B8poOhlnUjccg&s=10" />
-                            <div class="d-flex gap-2 mb-2">
-                                <span class="badge bg-blue-lt"><i class="fa-solid fa-mobile me-1"></i>PDF</span>
-                                <span class="badge bg-secondary-lt">3+</span>
-                            </div>
-                            <div>
-                                <h5 class="text-secondary mb-1">Tere Liye</h5>
-                                <h3 class="card-title mb-2">Bintang</h3>
-                                <h4 class="text-primary fw-bold fs-3">Rp 49.000</h4>
-                            </div>
-                        </div>
+                @empty
+                    <div class="col-12 text-center py-4">
+                        <p class="text-muted">Belum ada buku yang dirilis.</p>
                     </div>
-                </div>
-                <div class="col-md-3 px-2">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <img class="d-block w-100 mb-3 rounded" alt="Book Cover"
-                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJBoA-sBPAC-EYbQqPWoKplvoh1bPN8cpNqtpLr-sFmQ&s=10" />
-                            <div class="d-flex gap-2 mb-2">
-                                <span class="badge bg-blue-lt"><i class="fa-solid fa-mobile me-1"></i>PDF</span>
-                                <span class="badge bg-secondary-lt">3+</span>
-                            </div>
-                            <div>
-                                <h5 class="text-secondary mb-1">Tere Liye</h5>
-                                <h3 class="card-title mb-2">Matahari</h3>
-                                <h4 class="text-primary fw-bold fs-3">Rp 49.000</h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 px-2">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <img class="d-block w-100 mb-3 rounded" alt="Book Cover"
-                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStLvNx2uv5Yt5QmTdrArMoq0nFEzvMBDqSM17KOEoGeg&s=10" />
-                            <div class="d-flex gap-2 mb-2">
-                                <span class="badge bg-blue-lt"><i class="fa-solid fa-mobile me-1"></i>PDF</span>
-                                <span class="badge bg-secondary-lt">3+</span>
-                            </div>
-                            <div>
-                                <h5 class="text-secondary mb-1">Tere Liye</h5>
-                                <h3 class="card-title mb-2">Ceros dan Batozar</h3>
-                                <h4 class="text-primary fw-bold fs-3">Rp 49.000</h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 px-2">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <img class="d-block w-100 mb-3 rounded" alt="Book Cover"
-                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGbCQ8FsOMMb1d3l69Yq0SlAvuITB3vyQsTzc2zoW1xA&s=10" />
-                            <div class="d-flex gap-2 mb-2">
-                                <span class="badge bg-blue-lt"><i class="fa-solid fa-mobile me-1"></i>PDF</span>
-                                <span class="badge bg-secondary-lt">3+</span>
-                            </div>
-                            <div>
-                                <h5 class="text-secondary mb-1">Tere Liye</h5>
-                                <h3 class="card-title mb-2">Nebula</h3>
-                                <h4 class="text-primary fw-bold fs-3">Rp 49.000</h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 px-2">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <img class="d-block w-100 mb-3 rounded" alt="Book Cover"
-                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVAoZ3IsBZYGLTGllFsKwOrvzifNUIuymm6ecOIw4Lmw&s=10" />
-                            <div class="d-flex gap-2 mb-2">
-                                <span class="badge bg-blue-lt"><i class="fa-solid fa-mobile me-1"></i>PDF</span>
-                                <span class="badge bg-secondary-lt">3+</span>
-                            </div>
-                            <div>
-                                <h5 class="text-secondary mb-1">Tere Liye</h5>
-                                <h3 class="card-title mb-2">Komet Minor</h3>
-                                <h4 class="text-primary fw-bold fs-3">Rp 49.000</h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 px-2">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <img class="d-block w-100 mb-3 rounded" alt="Book Cover"
-                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBbV3u9Xua-ulkYCex3WiBW8rriZbjBDLWi3Aks_JLTQ&s=10" />
-                            <div class="d-flex gap-2 mb-2">
-                                <span class="badge bg-blue-lt"><i class="fa-solid fa-mobile me-1"></i>PDF</span>
-                                <span class="badge bg-secondary-lt">3+</span>
-                            </div>
-                            <div>
-                                <h5 class="text-secondary mb-1">Tere Liye</h5>
-                                <h3 class="card-title mb-2">Selena</h3>
-                                <h4 class="text-primary fw-bold fs-3">Rp 49.000</h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                @endforelse
 
             </div>
         </div>
@@ -265,90 +160,40 @@
             </div>
             {{-- Daftar Buku --}}
             <div class="row">
-                <div class="col-4">
-                    <div class="card d-flex flex-column">
-                        <div class="row row-0 flex-fill">
-                            <div class="col-md-3">
-                                <a href="#">
-                                    <img src="https://i.pinimg.com/736x/81/24/87/8124875c12346912196d2c65817e3b9f.jpg"
-                                        class="w-100 h-100 object-cover" alt="Card side image" />
-                                </a>
-                            </div>
-                            <div class="col">
-                                <div class="card-body h-full d-flex flex-column">
-                                    <h3 class="card-title">
-                                        <div class="badge"><i class="fa-solid fa-mobile"></i>PDF</div>
-                                    </h3>
-                                    <div class="text-secondary">
-                                        Tere Liye
-                                        <br><span class="text-dark">Pergi</span>
-                                    </div>
-                                    <div class="d-flex align-items-center pt-4 mt-auto">
-                                        <h3><span class="text-decoration-line-through text-secondary">Rp 49.000</span>
-                                            <span class="text-dark">Rp 0</span>
+                @forelse ($freeBooks as $book)
+                    <div class="col-4">
+                        <div class="card d-flex flex-column h-100">
+                            <div class="row row-0 flex-fill">
+                                <div class="col-md-3">
+                                    <a href="{{ route('books.show', $book->id) }}">
+                                        <img src="{{ asset($book->cover) }}"
+                                            class="w-100 h-100 object-cover rounded-start" alt="Book Cover" />
+                                    </a>
+                                </div>
+                                <div class="col">
+                                    <div class="card-body h-100 d-flex flex-column">
+                                        <h3 class="card-title mb-2">
+                                            <div class="badge"><i class="fa-solid fa-mobile"></i>PDF</div>
                                         </h3>
+                                        <div class="text-secondary">
+                                            {{ $book->writer }}
+                                            <br><a href="{{ route('books.show', $book->id) }}" class="text-dark fw-bold text-decoration-none">{{ $book->title }}</a>
+                                        </div>
+                                        <div class="d-flex align-items-center pt-4 mt-auto">
+                                            <h3>
+                                                <span class="text-dark text-success">Gratis</span>
+                                            </h3>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="col-4">
-                    <div class="card d-flex flex-column">
-                        <div class="row row-0 flex-fill">
-                            <div class="col-md-3">
-                                <a href="#">
-                                    <img src="https://i.pinimg.com/736x/1e/a8/af/1ea8af0e9312ab23b45eac2e47163db8.jpg"
-                                        class="w-100 h-100 object-cover" alt="Card side image" />
-                                </a>
-                            </div>
-                            <div class="col">
-                                <div class="card-body h-full d-flex flex-column">
-                                    <h3 class="card-title">
-                                        <div class="badge"><i class="fa-solid fa-mobile"></i>PDF</div>
-                                    </h3>
-                                    <div class="text-secondary">
-                                        Tere Liye
-                                        <br><span class="text-dark">Tentang Kamu</span>
-                                    </div>
-                                    <div class="d-flex align-items-center pt-4 mt-auto">
-                                        <h3><span class="text-decoration-line-through text-secondary">Rp 49.000</span>
-                                            <span class="text-dark">Rp 0</span>
-                                        </h3>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                @empty
+                    <div class="col-12 text-center py-4">
+                        <p class="text-muted">Belum ada buku gratis.</p>
                     </div>
-                </div>
-                <div class="col-4">
-                    <div class="card d-flex flex-column">
-                        <div class="row row-0 flex-fill">
-                            <div class="col-md-3">
-                                <a href="#">
-                                    <img src="https://i.pinimg.com/736x/37/a7/c9/37a7c9cf3581f377570949628b380c92.jpg"
-                                        class="w-100 h-100 object-cover" alt="Card side image" />
-                                </a>
-                            </div>
-                            <div class="col">
-                                <div class="card-body h-full d-flex flex-column">
-                                    <h3 class="card-title">
-                                        <div class="badge"><i class="fa-solid fa-mobile"></i>PDF</div>
-                                    </h3>
-                                    <div class="text-secondary">
-                                        Tere Liye
-                                        <br><span class="text-dark">Pulang</span>
-                                    </div>
-                                    <div class="d-flex align-items-center pt-4 mt-auto">
-                                        <h3><span class="text-decoration-line-through text-secondary">Rp 49.000</span>
-                                            <span class="text-dark">Rp 0</span>
-                                        </h3>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                @endforelse
             </div>
             <div class="row mt-2">
             </div>
@@ -390,9 +235,7 @@
                             slidesToScroll: 1
                         }
                     }
-                    // You can unslick at a given breakpoint now by adding:
-                    // settings: "unslick"
-                    // instead of a settings object
+
                 ]
             });
         })

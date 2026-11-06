@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\BookCategory;
+use App\Exports\BookCategoriesExport;
+use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
@@ -52,6 +54,14 @@ class BookCategoryController extends Controller
 
         $categories = BookCategory::withCount('books')->get();
         return view('book-categorys.index', compact('categories'));
+    }
+
+    /**
+     * Ekspor data kategori buku ke Excel
+     */
+    public function exportExcel()
+    {
+        return Excel::download(new BookCategoriesExport, 'data-kategori-buku.xlsx');
     }
 
     /**
