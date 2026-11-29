@@ -58,10 +58,10 @@
                 </div>
 
                 {{-- Search Bar --}}
-                <div class="input-icon w-100">
-                    <input type="text" class="form-control form-control-rounded"
+                <form method="GET" action="{{ route('search') }}" class="input-icon w-100">
+                    <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-rounded"
                         placeholder="Cari judul, produk, buku, penulis..." />
-                    <span class="input-icon-addon">
+                    <button type="submit" class="input-icon-addon btn border-0 bg-transparent p-0" aria-label="Cari">
                         <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
                             viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
                             stroke-linejoin="round">
@@ -69,16 +69,26 @@
                             <circle cx="10" cy="10" r="7" />
                             <line x1="21" y1="21" x2="15" y2="15" />
                         </svg>
-                    </span>
+                    </button>
+                </form>
+
+                {{-- Icon Keranjang --}}
+                <div class="ms-3">
+                    <a href="{{ route('carts') }}" class="text-dark position-relative d-inline-block" title="Keranjang Belanja">
+                        <i class="fa-solid fa-cart-arrow-down fs-3"></i>
+                        @auth
+                            @php
+                                $navCartCount = \App\Models\Cart::where('user_id', Auth::id())->count();
+                            @endphp
+                            @if($navCartCount > 0)
+                                <span class="badge bg-red text-red-fg badge-pill position-absolute top-0 start-100 translate-middle" style="font-size: 0.65rem;">
+                                    {{ $navCartCount }}
+                                </span>
+                            @endif
+                        @endauth
+                    </a>
                 </div>
             @endif
-
-            {{-- Icon Keranjang --}}
-            <div class="ms-3">
-                <a href="#" class="text-dark">
-                    <i class="fa-solid fa-cart-arrow-down fs-3"></i>
-                </a>
-            </div>
         </div>
 
         <div class="navbar-nav flex-row order-md-last ms-auto gap-2 align-items-center">

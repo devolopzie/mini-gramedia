@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="540" viewBox="0 0 400 540">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="540" rx="16" fill="url(#bg)" />
+  <circle cx="350" cy="70" r="110" fill="rgba(255,255,255,0.08)" />
+  <circle cx="40" cy="480" r="130" fill="rgba(255,255,255,0.06)" />
+  <rect x="36" y="42" width="328" height="32" rx="16" fill="rgba(255,255,255,0.18)" />
+  <text x="52" y="63" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="1">BISNIS &amp; KEUANGAN</text>
+  <text x="36" y="175" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700">Dasar Literasi</text>
+<text x="36" y="213" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700">Keuangan Pemula</text>
+
+  <line x1="36" y1="430" x2="364" y2="430" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+  <text x="36" y="468" fill="rgba(255,255,255,0.92)" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="500">Raka Pratama</text>
+  <text x="36" y="500" fill="rgba(255,255,255,0.65)" font-family="Segoe UI, Arial, sans-serif" font-size="12" letter-spacing="1.5">MINI GRAMEDIA E-BOOK</text>
+</svg>

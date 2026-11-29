@@ -7,34 +7,37 @@ use Illuminate\Database\Seeder;
 
 class SubscriptionPackageSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $packages = [
             [
                 'name'        => 'NON-FICTION',
                 'price'       => 49000,
-                'description' => 'PACKAGE / 30 Days',
+                'description' => 'Akses koleksi buku non-fiksi, bisnis, sejarah, dan pengembangan diri selama 30 hari.',
                 'color'       => '#a7f1c6',
             ],
             [
                 'name'        => 'FICTION',
                 'price'       => 49000,
-                'description' => 'PACKAGE / 30 Days',
+                'description' => 'Akses berbagai novel dan karya fiksi populer tanpa batas selama 30 hari.',
                 'color'       => '#fed7aa',
+            ],
+            [
+                'name'        => 'TECH & SCIENCE',
+                'price'       => 59000,
+                'description' => 'Akses khusus buku teknologi, pemrograman, dan sains modern selama 30 hari.',
+                'color'       => '#bfdbfe',
             ],
             [
                 'name'        => 'PREMIUM',
                 'price'       => 99000,
-                'description' => 'PACKAGE / 30 Days',
+                'description' => 'Akses penuh ke seluruh 10+ koleksi buku dari semua kategori selama 30 hari.',
                 'color'       => '#e9d5ff',
             ],
         ];
 
         foreach ($packages as $pkg) {
-            SubscriptionPackage::firstOrCreate(
+            SubscriptionPackage::updateOrCreate(
                 ['name' => $pkg['name']],
                 $pkg
             );

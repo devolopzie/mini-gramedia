@@ -22,6 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth.loggedIn' => App\Http\Middleware\IsLoggedIn::class,
             'auth.guest' => App\Http\Middleware\IsGuest::class,
         ]);
+
+        // Kecualikan endpoint webhook Midtrans dari verifikasi CSRF
+        $middleware->preventRequestForgery(except: [
+            'payments/midtrans-notification',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

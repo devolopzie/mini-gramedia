@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Models\BookCategory;
+use App\Models\Checkout;
 use App\Models\SubscriptionPackage;
 use App\Models\SubscriptionPackageUser;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +18,23 @@ class HomeController extends Controller
         $freeBooks = Book::where('price', 0)->orderBy('created_at', 'desc')->take(3)->get();
 
         return view('home', compact('subscriptionPackages', 'latestBooks', 'freeBooks'));
+    }
+
+    public function search(Request $request)
+    {
+        $query = trim((string) $request->input('q', ''));
+
+        $books = Book::with('bookCategory')
+            ->when($query !== '', function ($builder) use ($query) {
+                $builder->where(function ($q) use ($query) {
+                    $q->where('title', 'like', '%' . $query . '%')
+                      ->orWhere('writer', 'like', '%' . $query . '%');
+                });
+            })
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('search_result', compact('books', 'query'));
     }
 
     // Tugas 6b: Halaman daftar buku berdasarkan kategori
@@ -105,14 +123,33 @@ class HomeController extends Controller
         return redirect()->route('home')->with('success', 'Pembayaran berhasil! Anda telah resmi berlangganan paket ' . $package->name . ' selama 30 hari.');
     }
 
-    // Halaman profil user + riwayat pembelian
+    // Halaman profil user + riwayat pembelian paket & buku
     public function profile(){
         $user = Auth::user();
+
         $subscriptionHistory = SubscriptionPackageUser::with('subscriptionPackage')
             ->where('user_id', $user->id)
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('user.profile.index', compact('user', 'subscriptionHistory'));
+        $activeSubscriptionCount = $subscriptionHistory
+            ->filter(fn ($item) => \Carbon\Carbon::parse($item->expired_date)->isFuture())
+            ->count();
+
+        $checkouts = Checkout::with(['checkoutBooks.book', 'checkoutBooks.subscriptionPackage'])
+            ->where('user_id', $user->id)
+            ->latest()
+            ->get();
+
+        $bookCount = $checkouts
+            ->sum(fn ($checkout) => $checkout->checkoutBooks->sum('total_book'));
+
+        return view('user.profile.index', compact(
+            'user',
+            'subscriptionHistory',
+            'activeSubscriptionCount',
+            'checkouts',
+            'bookCount'
+        ));
     }
 }

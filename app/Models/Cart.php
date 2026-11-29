@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['user_id', 'book_id', 'subscription_package_id'])]
-class Card extends Model
+class Cart extends Model
 {
     public function user(): BelongsTo
     {

@@ -61,4 +61,15 @@ class SubscriptionPackageBookController extends Controller
         }
         return redirect()->back()->with('success', 'Buku berhasil ditambahkan ke paket langganan');
     }
+
+    public function destroy($packageId, $id)
+    {
+        $item = SubscriptionPackageBook::where('subscription_package_id', $packageId)
+            ->where('id', $id)
+            ->firstOrFail();
+
+        $item->delete();
+
+        return redirect()->back()->with('success', 'Buku berhasil dihapus dari paket langganan');
+    }
 }
