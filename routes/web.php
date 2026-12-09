@@ -52,9 +52,7 @@ Route::middleware(['isLoggedIn'])->group(function () {
 
     // Route dengan prefix admin (hanya bisa diakses oleh role admin)
     Route::prefix('admin')->name('admin.')->middleware(['isAdmin'])->group(function () {
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', [UserController::class, 'adminDashboard'])->name('dashboard');
 
         // Route ekspor Excel untuk Kategori Buku (harus sebelum resource)
         Route::get('kategori-buku/export', [BookCategoryController::class, 'exportExcel'])->name('kategori-buku.export');

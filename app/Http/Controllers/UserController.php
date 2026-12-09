@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
+use App\Models\BookCategory;
+use App\Models\Checkout;
+use App\Models\SubscriptionPackageUser;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -76,5 +80,40 @@ class UserController extends Controller
         Auth::logout();
         $reqs->session()->invalidate();
         return redirect()->route('home')->with('success', 'Logout Berhasil');
+    }
+
+    public function adminDashboard()
+    {
+        // Stats
+        $totalBooks = Book::count();
+        $totalActiveSubscriptions = SubscriptionPackageUser::whereDate('expired_date', '>', today())->count();
+        $totalCheckouts = Checkout::count();
+
+        // Chart 1: Jumlah Buku di Tiap Kategori
+        $bookCategories = BookCategory::latest()->limit(10)->withCount('books')->get();
+        $labels = $bookCategories->pluck('name');
+        $data = $bookCategories->pluck('books_count');
+
+        // Chart 2: Jumlah Pembelian Buku Tahun Ini (per bulan)
+        $monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        $monthlyCounts = Checkout::selectRaw('MONTH(created_at) as month, COUNT(*) as total')
+            ->whereYear('created_at', now()->year)
+            ->groupBy('month')
+            ->pluck('total', 'month');
+
+        $monthlyCheckoutCounts = array_map(
+            fn ($month) => (int) ($monthlyCounts[$month] ?? 0),
+            range(1, 12)
+        );
+
+        return view('admin.dashboard', compact(
+            'totalBooks',
+            'totalActiveSubscriptions',
+            'totalCheckouts',
+            'labels',
+            'data',
+            'monthLabels',
+            'monthlyCheckoutCounts'
+        ));
     }
 }

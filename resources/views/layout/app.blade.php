@@ -29,6 +29,7 @@
     <script src="https://cdn.datatables.net/3.1.2/js/dataTables.min.js"></script>
     <!-- Include the Quill library -->
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.6.2/chart.umd.min.js"></script>
     @stack('scripts')
 </body>
 
